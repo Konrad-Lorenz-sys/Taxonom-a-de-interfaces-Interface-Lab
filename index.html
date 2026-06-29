@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taxonomía de interfaces · Interface Lab</title>
+  <style>
+    :root {
+      --konrad-purple: #5B1977;
+      --konrad-purple-dark: #351044;
+      --konrad-purple-soft: #F2E8F7;
+      --konrad-fuchsia: #E6005C;
+      --konrad-lime: #D7FF00;
+      --konrad-green: #8CC63F;
+      --konrad-gray: #F6F4F8;
+      --konrad-text: #24152B;
+      --konrad-muted: #5E5664;
+      --konrad-white: #FFFFFF;
+      --danger: #B42318;
+      --success: #237B3B;
+      --warning: #996B00;
+      --shadow: 0 18px 44px rgba(91, 25, 119, 0.13);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: Inter, "Segoe UI", Roboto, Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(215,255,0,.18), transparent 26%),
+        radial-gradient(circle at top right, rgba(230,0,92,.10), transparent 25%),
+        linear-gradient(135deg, #faf7fc 0%, #ffffff 52%, #f6f4f8 100%);
+      color: var(--konrad-text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    #konrad-rail {
+      width: 100%;
+      height: 14px;
+      background: linear-gradient(
+        90deg,
+        var(--konrad-purple) 0%,
+        var(--konrad-purple) 42%,
+        var(--konrad-fuchsia) 42%,
+        var(--konrad-fuchsia) 58%,
+        var(--konrad-lime) 58%,
+        var(--konrad-lime) 74%,
+        var(--konrad-green) 74%,
+        var(--konrad-green) 100%
+      );
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 22px 48px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding: 26px 30px;
+      border-radius: var(--radius-xl);
+      background: rgba(255,255,255,.97);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(91, 25, 119, 0.12);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::after {
+      content: "";
+      position: absolute;
+      right: -90px;
+      top: -90px;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      background: rgba(215,255,0,.34);
+      z-index: 0;
+    }
+
+    header img,
+    header div { position: relative; z-index: 1; }
+
+    header img {
+      width: 230px;
+      max-width: 35%;
+      height: auto;
+      object-fit: contain;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      color: var(--konrad-purple);
+      font-size: clamp(1.7rem, 3vw, 2.55rem);
+      line-height: 1.08;
+      font-weight: 850;
+      letter-spacing: -0.035em;
+    }
+
+    header p {
+      margin: 0 0 14px;
+      color: #443C49;
+      font-size: 1.02rem;
+      line-height: 1.48;
+      max-width: 780px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(215, 255, 0, 0.26);
+      color: var(--konrad-purple-dark);
+      font-weight: 800;
+      border: 1px solid rgba(91, 25, 119, 0.16);
+    }
+
+    .panel {
+      background: rgba(255,255,255,.97);
+      border: 1px solid rgba(91, 25, 119, 0.12);
+      border-radius: var(--radius-xl);
+      box-shadow: 0 12px 32px rgba(91, 25, 119, 0.08);
+      padding: 24px;
+    }
+
+    .start-panel {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: 1.08fr .92fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .role-card {
+      background:
+        linear-gradient(135deg, rgba(91,25,119,.98), rgba(53,16,68,.98)),
+        radial-gradient(circle at bottom right, rgba(215,255,0,.35), transparent 38%);
+      color: white;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .role-card::after {
+      content: "";
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      right: -70px;
+      bottom: -70px;
+      background: rgba(215,255,0,.24);
+    }
+
+    .role-card > * { position: relative; z-index: 1; }
+
+    .role-card h2,
+    .role-card p { color: white; }
+
+    .role-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .role-item {
+      border-radius: 18px;
+      background: rgba(255,255,255,.11);
+      border: 1px solid rgba(255,255,255,.16);
+      padding: 14px;
+      line-height: 1.35;
+      font-weight: 750;
+    }
+
+    .form-card label {
+      display: block;
+      margin-top: 14px;
+      margin-bottom: 7px;
+      font-weight: 850;
+      color: var(--konrad-purple-dark);
+    }
+
+    .form-card input {
+      width: 100%;
+      border: 2px solid rgba(91,25,119,.16);
+      border-radius: 16px;
+      padding: 13px 14px;
+      font: inherit;
+      outline: none;
+      background: #fff;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .form-card input:focus {
+      border-color: var(--konrad-purple);
+      box-shadow: 0 0 0 4px rgba(91,25,119,.10);
+    }
+
+    .top-grid {
+      display: none;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 22px;
+      margin-top: 24px;
+    }
+
+    .top-grid.show { display: grid; }
+
+    .mission {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mission::before {
+      content: "";
+      position: absolute;
+      left: -60px;
+      bottom: -80px;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: rgba(230,0,92,.06);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      color: var(--konrad-fuchsia);
+      font-weight: 900;
+      text-transform: uppercase;
+      font-size: .78rem;
+      letter-spacing: .08em;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      color: var(--konrad-purple-dark);
+      font-size: clamp(1.35rem, 2.2vw, 1.95rem);
+      line-height: 1.13;
+      letter-spacing: -0.025em;
+      font-weight: 840;
+    }
+
+    .mission p,
+    .side-card p,
+    .question-card p,
+    .form-card p {
+      color: var(--konrad-muted);
+      line-height: 1.5;
+      margin: 0 0 14px;
+    }
+
+    .phase-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .phase {
+      border-radius: 14px;
+      background: var(--konrad-gray);
+      padding: 12px 10px;
+      font-weight: 830;
+      color: var(--konrad-muted);
+      text-align: center;
+      border: 1px solid rgba(91, 25, 119, 0.10);
+      font-size: .88rem;
+      transition: .2s ease;
+    }
+
+    .phase.active {
+      background: var(--konrad-purple);
+      color: white;
+      box-shadow: 0 8px 18px rgba(91,25,119,.22);
+    }
+
+    .score-card {
+      background: linear-gradient(135deg, var(--konrad-purple), var(--konrad-purple-dark));
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .score-card::after {
+      content: "";
+      position: absolute;
+      right: -50px;
+      bottom: -50px;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: rgba(215,255,0,.18);
+    }
+
+    .score-card .label {
+      color: rgba(255,255,255,.85);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .score {
+      font-size: 3.1rem;
+      font-weight: 880;
+      line-height: 1;
+    }
+
+    .score small {
+      font-size: 1.1rem;
+      color: rgba(255,255,255,.8);
+    }
+
+    .progress-shell {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.22);
+      overflow: hidden;
+      margin-top: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--konrad-lime);
+      transition: width .35s ease;
+    }
+
+    .workspace {
+      margin-top: 24px;
+      display: none;
+      grid-template-columns: .95fr 1.05fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .workspace.show { display: grid; }
+
+    .interface-bank {
+      display: grid;
+      gap: 12px;
+    }
+
+    .interface-token {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 18px;
+      background: white;
+      border: 2px solid rgba(91,25,119,.12);
+      box-shadow: 0 8px 20px rgba(91,25,119,.05);
+      cursor: grab;
+      user-select: none;
+      transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    }
+
+    .interface-token:active {
+      cursor: grabbing;
+      transform: scale(.98);
+    }
+
+    .interface-token:hover {
+      border-color: rgba(91,25,119,.32);
+      box-shadow: 0 12px 28px rgba(91,25,119,.10);
+      transform: translateY(-1px);
+    }
+
+    .icon-badge {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      border-radius: 14px;
+      background: var(--konrad-purple-soft);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+    }
+
+    .token-title {
+      font-weight: 880;
+      color: var(--konrad-purple-dark);
+    }
+
+    .token-sub {
+      font-size: .82rem;
+      color: var(--konrad-muted);
+      margin-top: 2px;
+    }
+
+    .scenario-card {
+      background: white;
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(91, 25, 119, 0.12);
+      box-shadow: 0 12px 32px rgba(91, 25, 119, 0.08);
+      overflow: hidden;
+    }
+
+    .scenario-head {
+      padding: 22px 24px;
+      color: white;
+      background:
+        linear-gradient(135deg, rgba(91,25,119,.98), rgba(58,15,77,.98)),
+        radial-gradient(circle at top right, rgba(215,255,0,.35), transparent 35%);
+      position: relative;
+    }
+
+    .scenario-number {
+      color: var(--konrad-lime);
+      font-weight: 900;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      font-size: .8rem;
+      margin-bottom: 8px;
+    }
+
+    .scenario-title {
+      font-size: 1.42rem;
+      font-weight: 840;
+      margin: 0 0 8px;
+      line-height: 1.15;
+      color: white;
+      letter-spacing: -0.015em;
+    }
+
+    .scenario-text {
+      color: rgba(255,255,255,.88);
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .scenario-visual {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 68px 1fr;
+      gap: 13px;
+      align-items: center;
+      border-radius: 18px;
+      background: rgba(255,255,255,.10);
+      border: 1px solid rgba(255,255,255,.16);
+      padding: 14px;
+    }
+
+    .visual-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      background: rgba(215,255,0,.18);
+      font-size: 2rem;
+    }
+
+    .flow-mini {
+      font-weight: 800;
+      color: white;
+      line-height: 1.4;
+    }
+
+    .flow-mini small {
+      display: block;
+      font-weight: 600;
+      color: rgba(255,255,255,.78);
+      margin-top: 4px;
+    }
+
+    .scenario-body {
+      padding: 22px 24px;
+    }
+
+    .hint-box {
+      display: none;
+      margin: 14px 0;
+      padding: 14px 15px;
+      border-radius: 16px;
+      background: rgba(215,255,0,.18);
+      border: 1px solid rgba(91,25,119,.14);
+      color: var(--konrad-purple-dark);
+      line-height: 1.45;
+      font-weight: 750;
+    }
+
+    .hint-box.show { display: block; }
+
+    .drop-zone {
+      min-height: 112px;
+      border-radius: 20px;
+      border: 2px dashed rgba(91,25,119,.34);
+      background: #faf8fc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      color: var(--konrad-muted);
+      font-weight: 830;
+      transition: background .2s ease, border-color .2s ease;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .drop-zone.over {
+      background: rgba(215,255,0,.18);
+      border-color: var(--konrad-purple);
+    }
+
+    .selected-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 9px 12px;
+      background: var(--konrad-purple);
+      color: white;
+      font-weight: 850;
+      cursor: pointer;
+    }
+
+    .selected-chip.complement {
+      background: var(--konrad-fuchsia);
+    }
+
+    .selected-chip span {
+      opacity: .8;
+      font-weight: 650;
+      font-size: .82rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      font-family: inherit;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 850;
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:disabled { opacity: .65; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: var(--konrad-fuchsia);
+      color: white;
+      box-shadow: 0 10px 22px rgba(230, 0, 92, .20);
+    }
+
+    .btn-secondary {
+      background: var(--konrad-purple-soft);
+      color: var(--konrad-purple-dark);
+    }
+
+    .btn-lime {
+      background: var(--konrad-lime);
+      color: var(--konrad-purple-dark);
+      box-shadow: 0 10px 22px rgba(91, 25, 119, .10);
+    }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 15px 16px;
+      border-radius: 16px;
+      display: none;
+      line-height: 1.45;
+      font-weight: 720;
+    }
+
+    .feedback.show { display: block; }
+
+    .feedback.ok {
+      color: var(--success);
+      background: rgba(35, 123, 59, .09);
+      border: 1px solid rgba(35, 123, 59, .18);
+    }
+
+    .feedback.bad {
+      color: var(--danger);
+      background: rgba(180, 35, 24, .08);
+      border: 1px solid rgba(180, 35, 24, .16);
+    }
+
+    .feedback.info {
+      color: var(--konrad-purple-dark);
+      background: rgba(91,25,119,.07);
+      border: 1px solid rgba(91,25,119,.14);
+    }
+
+    .flow-explain {
+      display: none;
+      margin-top: 14px;
+      padding: 14px 15px;
+      border-radius: 16px;
+      background: #fff;
+      border: 1px solid rgba(91,25,119,.14);
+      box-shadow: 0 8px 18px rgba(91,25,119,.05);
+    }
+
+    .flow-explain.show { display: block; }
+
+    .flow-explain strong {
+      color: var(--konrad-purple);
+    }
+
+    .justification {
+      display: none;
+      margin-top: 18px;
+      border-top: 1px solid rgba(91,25,119,.12);
+      padding-top: 18px;
+    }
+
+    .justification.show { display: block; }
+
+    .justification h3 {
+      margin: 0 0 12px;
+      color: var(--konrad-purple-dark);
+    }
+
+    .option-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option {
+      text-align: left;
+      border-radius: 16px;
+      border: 2px solid rgba(91,25,119,.12);
+      background: white;
+      color: var(--konrad-text);
+      padding: 13px 14px;
+      font-weight: 720;
+      cursor: pointer;
+    }
+
+    .option:hover {
+      border-color: var(--konrad-purple);
+      background: #fbf8fd;
+    }
+
+    .option.correct {
+      border-color: var(--success);
+      background: rgba(35, 123, 59, .09);
+    }
+
+    .option.incorrect {
+      border-color: var(--danger);
+      background: rgba(180, 35, 24, .08);
+    }
+
+    .build-map {
+      display: none;
+      margin-top: 24px;
+    }
+
+    .build-map.show { display: block; }
+
+    .architecture {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .arch-row {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .arch-node {
+      border-radius: 18px;
+      padding: 15px;
+      background: var(--konrad-purple);
+      color: white;
+      font-weight: 850;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 64px;
+    }
+
+    .arch-detail {
+      border-radius: 18px;
+      padding: 15px;
+      background: white;
+      border: 1px solid rgba(91,25,119,.12);
+      box-shadow: 0 8px 22px rgba(91,25,119,.06);
+      line-height: 1.45;
+    }
+
+    .arch-detail strong { color: var(--konrad-purple); }
+
+    .level-card {
+      border-radius: 24px;
+      padding: 22px;
+      background: linear-gradient(135deg, rgba(215,255,0,.30), rgba(255,255,255,.95));
+      border: 1px solid rgba(91,25,119,.14);
+      margin-top: 18px;
+    }
+
+    .level-title {
+      font-size: 1.55rem;
+      font-weight: 880;
+      color: var(--konrad-purple-dark);
+      margin: 0 0 8px;
+    }
+
+    .certificate-preview {
+      display: none;
+      margin-top: 20px;
+      border-radius: 24px;
+      padding: 26px;
+      background:
+        linear-gradient(135deg, #fff, #fbf8fd),
+        radial-gradient(circle at right, rgba(215,255,0,.26), transparent 40%);
+      border: 2px solid rgba(91,25,119,.18);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .certificate-preview.show { display: block; }
+
+    .certificate-preview::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border-radius: 18px;
+      border: 1px dashed rgba(91,25,119,.22);
+      pointer-events: none;
+    }
+
+    .cert-title {
+      color: var(--konrad-purple);
+      font-weight: 900;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .cert-name {
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      color: var(--konrad-purple-dark);
+      font-weight: 850;
+      margin: 10px 0;
+    }
+
+    .hidden { display: none !important; }
+
+    .mobile-bank {
+      display: none;
+      margin-top: 16px;
+    }
+
+    .select-interface {
+      width: 100%;
+      padding: 13px 12px;
+      border: 2px solid rgba(91,25,119,.18);
+      border-radius: 16px;
+      font-weight: 750;
+      color: var(--konrad-purple-dark);
+      background: white;
+      font-size: 1rem;
+    }
+
+    footer {
+      margin-top: 26px;
+      color: var(--konrad-muted);
+      text-align: center;
+      font-size: .9rem;
+    }
+
+    @media (max-width: 900px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      header img {
+        max-width: 240px;
+        width: 70%;
+      }
+
+      .start-panel,
+      .top-grid,
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .phase-bar,
+      .role-list {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .interface-bank { display: none; }
+      .mobile-bank { display: block; }
+
+      .arch-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .container { padding: 18px 14px 38px; }
+      .panel, header { padding: 20px; }
+      .phase-bar, .role-list { grid-template-columns: 1fr; }
+    }
+
+    /* Ajustes responsive finales */
+    img, svg, canvas {
+      max-width: 100%;
+    }
+
+    h1, h2, h3, p, button, .tag, .token-title, .token-sub, .scenario-title, .scenario-text, .arch-detail {
+      overflow-wrap: anywhere;
+    }
+
+    .actions button {
+      min-height: 44px;
+    }
+
+    @media (max-width: 760px) {
+      .score-card {
+        min-height: auto;
+      }
+
+      .score {
+        font-size: clamp(2.3rem, 14vw, 3.1rem);
+      }
+
+      .scenario-head,
+      .scenario-body {
+        padding: 20px;
+      }
+
+      .drop-zone {
+        min-height: 96px;
+      }
+
+      .selected-chip {
+        max-width: 100%;
+        white-space: normal;
+        line-height: 1.25;
+        justify-content: center;
+      }
+
+      .certificate-preview {
+        padding: 22px 16px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      header {
+        gap: 18px;
+      }
+
+      header img {
+        width: 220px;
+        max-width: 82%;
+      }
+
+      h1 {
+        font-size: clamp(1.55rem, 9vw, 2rem);
+      }
+
+      h2 {
+        font-size: clamp(1.25rem, 7vw, 1.7rem);
+      }
+
+      .scenario-title {
+        font-size: 1.22rem;
+      }
+
+      .scenario-visual {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .visual-icon {
+        margin: 0 auto;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+
+      .actions button {
+        width: 100%;
+      }
+
+      .tag {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+        border-radius: 18px;
+      }
+
+      .phase {
+        font-size: .84rem;
+      }
+
+      .form-card input,
+      .select-interface {
+        font-size: 16px;
+      }
+
+      .arch-node,
+      .arch-detail {
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .container {
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+
+      .panel,
+      header {
+        padding: 16px;
+        border-radius: 22px;
+      }
+
+      .scenario-head,
+      .scenario-body {
+        padding: 16px;
+      }
+
+      .cert-name {
+        font-size: 1.35rem;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <div id="konrad-rail" aria-hidden="true"></div>
+
+  <div class="container">
+    <header>
+      <img
+        src="https://www.konradlorenz.edu.co/wp-content/themes/andreco/images/logo-konrad.png"
+        alt="Logo Konrad Lorenz"
+      >
+      <div>
+        <h1>Taxonomía de interfaces · Interface Lab</h1>
+        <p>
+          Tecnología en Desarrollo de Software · Simulador interactivo para tomar decisiones de diseño:
+          reconoce si una solución requiere GUI, API, VUI, CLI, CUI, interfaz táctil o una experiencia multimodal.
+        </p>
+        <span class="tag">Diseña cómo se comunican usuarios, aplicaciones y sistemas</span>
+      </div>
+    </header>
+
+    <section class="start-panel" id="startPanel">
+      <div class="panel role-card">
+        <span class="eyebrow" style="color:var(--konrad-lime);">Interface Lab</span>
+        <h2>Hoy eres el programador del equipo de experiencia digital</h2>
+        <p>
+          La universidad necesita una plataforma académica inteligente. Tu misión será decidir qué interfaz usar
+          en cada necesidad: visible, conversacional, técnica, táctil, por voz, multimodal o de integración.
+        </p>
+        <div class="role-list">
+          <div class="role-item">🧭 Analiza necesidades reales</div>
+          <div class="role-item">🧩 Combina interfaces</div>
+          <div class="role-item">🛠️ Justifica técnicamente</div>
+          <div class="role-item">🏅 Descarga tu certificado</div>
+        </div>
+      </div>
+
+      <div class="panel form-card">
+        <span class="eyebrow">Ingreso al laboratorio</span>
+        <h2>Registra tu nombre</h2>
+        <p>
+          Escribe tus datos para personalizar la experiencia y generar tu certificado al finalizar el simulador.
+        </p>
+
+        <label for="studentName">Nombre</label>
+        <input id="studentName" type="text" placeholder="Ejemplo: Laura" autocomplete="given-name" />
+
+        <label for="studentLastName">Apellido</label>
+        <input id="studentLastName" type="text" placeholder="Ejemplo: Gómez" autocomplete="family-name" />
+
+        <div class="feedback bad" id="nameFeedback"></div>
+
+        <div class="actions">
+          <button class="btn-primary" id="startBtn">Aceptar misión</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="top-grid" id="topGrid" aria-label="Resumen del simulador">
+      <div class="panel mission">
+        <span class="eyebrow">Misión del laboratorio</span>
+        <h2 id="missionTitle">Construye la arquitectura de interacción de una plataforma académica inteligente</h2>
+        <p>
+          Tu reto es analizar necesidades reales y seleccionar el tipo de interfaz más adecuado.
+          En varios casos podrás agregar una interfaz complementaria para demostrar criterio de diseño.
+        </p>
+        <div class="phase-bar" aria-label="Fases del simulador">
+          <div class="phase active" id="phase1">1. Analiza</div>
+          <div class="phase" id="phase2">2. Selecciona</div>
+          <div class="phase" id="phase3">3. Justifica</div>
+          <div class="phase" id="phase4">4. Integra</div>
+        </div>
+      </div>
+
+      <div class="panel score-card">
+        <div class="label">Puntaje acumulado</div>
+        <div class="score"><span id="score">0</span><small>/100</small></div>
+        <div class="progress-shell" aria-label="Progreso del puntaje">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <p style="position:relative; z-index:1; color:rgba(255,255,255,.88); margin-top:16px;">
+          Cada reto suma por clasificación, interfaz complementaria y justificación técnica.
+        </p>
+      </div>
+    </section>
+
+    <main class="workspace" id="simulator">
+      <aside class="panel">
+        <span class="eyebrow">Banco de interfaces</span>
+        <h2>Arrastra una interfaz</h2>
+        <p style="color:var(--konrad-muted); line-height:1.45;">
+          Primero selecciona la interfaz principal. Si el caso lo permite, agrega una complementaria.
+        </p>
+
+        <div class="interface-bank" id="interfaceBank">
+          <div class="interface-token" draggable="true" data-type="GUI">
+            <div class="icon-badge">🖥️</div>
+            <div>
+              <div class="token-title">GUI</div>
+              <div class="token-sub">Lo que el usuario ve: botones, menús y formularios</div>
+            </div>
+          </div>
+          <div class="interface-token" draggable="true" data-type="API">
+            <div class="icon-badge">🔗</div>
+            <div>
+              <div class="token-title">API</div>
+              <div class="token-sub">Lo que conecta aplicaciones, servicios y datos</div>
+            </div>
+          </div>
+          <div class="interface-token" draggable="true" data-type="VUI">
+            <div class="icon-badge">🎙️</div>
+            <div>
+              <div class="token-title">VUI</div>
+              <div class="token-sub">Lo que se habla mediante comandos de voz</div>
+            </div>
+          </div>
+          <div class="interface-token" draggable="true" data-type="CLI">
+            <div class="icon-badge">⌨️</div>
+            <div>
+              <div class="token-title">CLI</div>
+              <div class="token-sub">Lo que se escribe como comando técnico</div>
+            </div>
+          </div>
+          <div class="interface-token" draggable="true" data-type="CUI">
+            <div class="icon-badge">💬</div>
+            <div>
+              <div class="token-title">CUI</div>
+              <div class="token-sub">Lo que se conversa en lenguaje natural</div>
+            </div>
+          </div>
+          <div class="interface-token" draggable="true" data-type="TACTIL">
+            <div class="icon-badge">👆</div>
+            <div>
+              <div class="token-title">Táctil</div>
+              <div class="token-sub">Lo que se toca, desliza, arrastra o amplía</div>
+            </div>
+          </div>
+          <div class="interface-token" draggable="true" data-type="MULTIMODAL">
+            <div class="icon-badge">🧠</div>
+            <div>
+              <div class="token-title">Multimodal</div>
+              <div class="token-sub">Lo que combina texto, voz, imagen o cámara</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mobile-bank">
+          <label for="mobileSelect" style="font-weight:850;color:var(--konrad-purple-dark);display:block;margin-bottom:8px;">
+            Selecciona una interfaz
+          </label>
+          <select id="mobileSelect" class="select-interface">
+            <option value="">Elegir...</option>
+            <option value="GUI">GUI · Interfaz gráfica</option>
+            <option value="API">API · Comunicación entre aplicaciones</option>
+            <option value="VUI">VUI · Interfaz por voz</option>
+            <option value="CLI">CLI · Línea de comandos</option>
+            <option value="CUI">CUI · Interfaz conversacional</option>
+            <option value="TACTIL">Interfaz táctil</option>
+            <option value="MULTIMODAL">Interfaz multimodal</option>
+          </select>
+          <button class="btn-secondary" style="margin-top:10px;" id="addMobile">Agregar selección</button>
+        </div>
+      </aside>
+
+      <section class="scenario-card" aria-live="polite">
+        <div class="scenario-head">
+          <div class="scenario-number" id="scenarioCounter">Reto 1 de 7</div>
+          <h2 class="scenario-title" id="scenarioTitle">Subir una actividad desde el campus virtual</h2>
+          <p class="scenario-text" id="scenarioText">
+            El estudiante necesita cargar un archivo, revisar el nombre del documento y presionar “Enviar actividad”.
+          </p>
+
+          <div class="scenario-visual">
+            <div class="visual-icon" id="visualIcon">🖥️</div>
+            <div class="flow-mini" id="flowMini">
+              Campus virtual → formulario → botón Enviar
+              <small>Observa el flujo antes de elegir la interfaz.</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="scenario-body">
+          <p style="margin-top:0;color:var(--konrad-muted);line-height:1.45;">
+            <strong>Tu decisión:</strong> selecciona la interfaz principal. Puedes agregar una complementaria cuando el escenario lo justifique.
+          </p>
+
+          <div class="actions" style="margin-top:0;margin-bottom:12px;">
+            <button class="btn-secondary" id="hintBtn">Ver pista</button>
+          </div>
+          <div class="hint-box" id="hintBox"></div>
+
+          <div class="drop-zone" id="dropZone">
+            Arrastra aquí la interfaz adecuada
+          </div>
+
+          <div class="actions">
+            <button class="btn-primary" id="checkBtn">Comprobar selección</button>
+            <button class="btn-secondary" id="clearBtn">Limpiar</button>
+          </div>
+
+          <div class="feedback" id="feedback"></div>
+          <div class="flow-explain" id="flowExplain"></div>
+
+          <div class="justification" id="justification">
+            <h3>Justificación técnica</h3>
+            <p id="justificationPrompt" style="color:var(--konrad-muted);line-height:1.45;"></p>
+            <div class="option-list" id="optionList"></div>
+          </div>
+
+          <div class="actions hidden" id="nextActions">
+            <button class="btn-lime" id="nextBtn">Siguiente reto</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <section class="panel build-map" id="finalPanel">
+      <span class="eyebrow">Resultado del laboratorio</span>
+      <h2>Arquitectura de interacción propuesta</h2>
+      <p style="color:var(--konrad-muted);line-height:1.5;margin-top:0;">
+        Una solución digital moderna no depende de una sola interfaz. Combina varios medios según el usuario,
+        la tarea, el dispositivo y el sistema que debe integrarse.
+      </p>
+
+      <div class="architecture">
+        <div class="arch-row">
+          <div class="arch-node">Usuario estudiante</div>
+          <div class="arch-detail">
+            Interactúa mediante <strong>GUI</strong>, <strong>CUI</strong>, <strong>VUI</strong>,
+            <strong>táctil</strong> y <strong>multimodal</strong>, según el contexto de uso.
+          </div>
+        </div>
+        <div class="arch-row">
+          <div class="arch-node">Plataforma académica</div>
+          <div class="arch-detail">
+            Procesa acciones, muestra respuestas, valida entregas y administra la experiencia visible.
+          </div>
+        </div>
+        <div class="arch-row">
+          <div class="arch-node">Integración técnica</div>
+          <div class="arch-detail">
+            Usa <strong>API</strong> para conectar calendario, correo, autenticación, bases de datos y servicios externos.
+          </div>
+        </div>
+        <div class="arch-row">
+          <div class="arch-node">Equipo desarrollador</div>
+          <div class="arch-detail">
+            Usa <strong>CLI</strong> para ejecutar proyectos, instalar dependencias, revisar repositorios y automatizar tareas.
+          </div>
+        </div>
+      </div>
+
+      <div class="level-card">
+        <div class="level-title" id="levelTitle">Nivel de desempeño</div>
+        <p id="levelText" style="margin:0;color:var(--konrad-muted);line-height:1.5;"></p>
+      </div>
+
+      <div class="certificate-preview" id="certificatePreview">
+        <div class="cert-title">Certificado de participación</div>
+        <p style="margin:0;color:var(--konrad-muted);">Se otorga a</p>
+        <div class="cert-name" id="certName">Nombre del estudiante</div>
+        <p style="margin:0;color:var(--konrad-muted);line-height:1.5;">
+          por completar el simulador <strong>Interface Lab · Taxonomía de interfaces</strong><br>
+          Tecnología en Desarrollo de Software · Diseño de interfaces
+        </p>
+        <p style="margin:14px 0 0;color:var(--konrad-purple-dark);font-weight:850;" id="certScore">Puntaje: 0/100</p>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" id="downloadCertBtn">Descargar certificado</button>
+        <button class="btn-secondary" id="restartBtn">Reiniciar simulador</button>
+      </div>
+    </section>
+
+    <footer>
+      OVA · Diseño de interfaces · Taxonomía de interfaces · Tecnología en Desarrollo de Software
+    </footer>
+  </div>
+
+  <script>
+    const scenarios = [
+      {
+        title: "Subir una actividad desde el campus virtual",
+        text: "El estudiante necesita cargar un archivo, revisar el nombre del documento y presionar “Enviar actividad”.",
+        correct: ["GUI"],
+        complements: ["TACTIL"],
+        icon: "🖥️",
+        mini: "Campus virtual → formulario → botón Enviar",
+        hint: "Piensa en lo que el usuario ve y usa: campos, botones, formularios y mensajes.",
+        flow: "<strong>Flujo de interacción:</strong> Usuario → GUI → Formulario de carga → Validación → Confirmación visual.",
+        success: "Correcto. La GUI permite usar formularios, botones, campos de carga y mensajes de confirmación para enviar la actividad.",
+        complementMsg: "Además, la interfaz táctil puede complementar la experiencia si el estudiante realiza la entrega desde celular.",
+        bad: "Revisa el escenario. El usuario necesita ver elementos visuales, cargar un archivo y presionar un botón. Eso corresponde principalmente a una GUI.",
+        prompt: "¿Por qué la GUI es adecuada para subir una actividad?",
+        options: [
+          { text: "Porque permite mostrar formularios, botones y mensajes visuales para que el usuario ejecute la entrega.", ok: true },
+          { text: "Porque permite conectar dos aplicaciones mediante solicitudes y respuestas.", ok: false },
+          { text: "Porque se usa solo con comandos escritos en una terminal.", ok: false },
+          { text: "Porque elimina la necesidad de mostrar información visual.", ok: false }
+        ]
+      },
+      {
+        title: "Sincronizar fechas con Google Calendar",
+        text: "La plataforma debe enviar automáticamente las fechas de entrega al calendario del estudiante.",
+        correct: ["API"],
+        complements: ["GUI"],
+        icon: "🔗",
+        mini: "Campus virtual → API → Google Calendar → evento creado",
+        hint: "Piensa si una aplicación necesita comunicarse con otra aplicación o servicio externo.",
+        flow: "<strong>Flujo de interacción:</strong> Plataforma académica → API → Google Calendar → Evento creado → Confirmación al estudiante.",
+        success: "Correcto. La API permite que la plataforma académica se comunique con Google Calendar para crear o sincronizar eventos.",
+        complementMsg: "La GUI puede complementar el flujo si el usuario activa la sincronización desde un botón visible.",
+        bad: "Aquí la necesidad central es comunicar la plataforma con otro sistema. Esa conexión se resuelve mediante una API.",
+        prompt: "¿Por qué una API es la mejor decisión en este caso?",
+        options: [
+          { text: "Porque permite comunicación entre aplicaciones mediante reglas, solicitudes y respuestas.", ok: true },
+          { text: "Porque permite que el usuario deslice tarjetas en una pantalla móvil.", ok: false },
+          { text: "Porque convierte la voz del usuario en comandos.", ok: false },
+          { text: "Porque solo sirve para mejorar colores y tipografía.", ok: false }
+        ]
+      },
+      {
+        title: "Preguntar por chat: “¿cuándo vence mi actividad?”",
+        text: "El estudiante quiere escribir una pregunta en lenguaje natural y recibir una respuesta contextual.",
+        correct: ["CUI"],
+        complements: ["API"],
+        icon: "💬",
+        mini: "Pregunta escrita → intención detectada → respuesta académica",
+        hint: "Piensa si la interacción ocurre como una conversación en lenguaje natural.",
+        flow: "<strong>Flujo de interacción:</strong> Estudiante → CUI → Detección de intención → Consulta de datos → Respuesta contextual.",
+        success: "Correcto. La CUI permite interactuar mediante conversación escrita o hablada en lenguaje natural.",
+        complementMsg: "La API puede complementar la CUI si el asistente consulta fechas reales en una base de datos o calendario.",
+        bad: "El escenario habla de una conversación con el sistema. La interfaz más adecuada es una CUI.",
+        prompt: "¿Qué hace que este escenario sea una CUI?",
+        options: [
+          { text: "El usuario conversa con el sistema en lenguaje natural para resolver una necesidad.", ok: true },
+          { text: "El usuario ejecuta comandos como npm install o git status.", ok: false },
+          { text: "La app se comunica con otra app sin intervención del usuario.", ok: false },
+          { text: "El usuario solo mira una imagen decorativa.", ok: false }
+        ]
+      },
+      {
+        title: "Usar voz: “muéstrame mis pendientes”",
+        text: "Un usuario con las manos ocupadas quiere consultar sus actividades pendientes mediante un comando hablado.",
+        correct: ["VUI"],
+        complements: ["CUI", "API"],
+        icon: "🎙️",
+        mini: "Voz → intención → consulta → respuesta",
+        hint: "Observa el medio principal: el usuario no escribe ni toca; habla.",
+        flow: "<strong>Flujo de interacción:</strong> Voz del usuario → VUI → Interpretación de intención → Consulta de pendientes → Respuesta.",
+        success: "Correcto. La VUI usa la voz como medio principal de interacción. El sistema escucha, interpreta la intención y responde.",
+        complementMsg: "CUI o API pueden complementar: la CUI por la estructura conversacional y la API si el sistema consulta datos reales.",
+        bad: "Observa el medio de interacción: el usuario habla. Eso corresponde a una interfaz de usuario por voz.",
+        prompt: "¿Por qué se clasifica como VUI?",
+        options: [
+          { text: "Porque la voz es el medio principal para comunicar la intención al sistema.", ok: true },
+          { text: "Porque el usuario usa un formulario con campos de texto.", ok: false },
+          { text: "Porque dos servidores intercambian datos de forma interna.", ok: false },
+          { text: "Porque se escribe un comando en una terminal.", ok: false }
+        ]
+      },
+      {
+        title: "Ejecutar el proyecto localmente",
+        text: "Un desarrollador necesita abrir la terminal y ejecutar comandos como npm install, git status o python app.py.",
+        correct: ["CLI"],
+        complements: [],
+        icon: "⌨️",
+        mini: "Terminal → comando → sistema → respuesta textual",
+        hint: "Piensa si el usuario escribe instrucciones técnicas en una consola o terminal.",
+        flow: "<strong>Flujo de interacción:</strong> Desarrollador → CLI → Comando escrito → Sistema operativo/proyecto → Respuesta en terminal.",
+        success: "Correcto. La CLI permite interactuar técnicamente con el sistema mediante comandos escritos.",
+        complementMsg: "",
+        bad: "Este caso se resuelve desde una terminal o consola. La interfaz adecuada es CLI.",
+        prompt: "¿Cuál es la razón técnica para elegir CLI?",
+        options: [
+          { text: "Permite enviar instrucciones escritas al sistema para ejecutar, consultar o automatizar procesos.", ok: true },
+          { text: "Permite arrastrar tarjetas en una pantalla móvil.", ok: false },
+          { text: "Permite conversar en lenguaje natural con un chatbot.", ok: false },
+          { text: "Permite reconocer imágenes por cámara.", ok: false }
+        ]
+      },
+      {
+        title: "Revisar cursos desde el celular",
+        text: "El estudiante usa el celular para tocar botones, deslizar tarjetas de cursos y ampliar información con gestos.",
+        correct: ["TACTIL"],
+        complements: ["GUI"],
+        icon: "👆",
+        mini: "Celular → toque/deslizamiento → navegación",
+        hint: "Piensa si la interacción ocurre con contacto directo sobre la pantalla.",
+        flow: "<strong>Flujo de interacción:</strong> Estudiante → Interfaz táctil → Toque/deslizamiento → Navegación móvil → Información visible.",
+        success: "Correcto. La interfaz táctil permite controlar la aplicación mediante toques, deslizamientos y gestos.",
+        complementMsg: "La GUI complementa porque la app también muestra botones, tarjetas y menús visuales.",
+        bad: "El escenario se centra en tocar, deslizar y ampliar en celular. Eso corresponde principalmente a una interfaz táctil.",
+        prompt: "¿Por qué este caso se asocia a una interfaz táctil?",
+        options: [
+          { text: "Porque la interacción ocurre mediante contacto directo con la pantalla: tocar, deslizar y ampliar.", ok: true },
+          { text: "Porque la app consulta otro sistema mediante endpoints.", ok: false },
+          { text: "Porque el usuario escribe comandos técnicos.", ok: false },
+          { text: "Porque el sistema funciona únicamente por voz.", ok: false }
+        ]
+      },
+      {
+        title: "Subir captura de error y pedir ayuda",
+        text: "El estudiante toma una captura del error, la sube al sistema y escribe: “no puedo enviar mi archivo”.",
+        correct: ["MULTIMODAL"],
+        complements: ["CUI"],
+        icon: "🧠",
+        mini: "Imagen + texto → análisis → ayuda contextual",
+        hint: "Piensa si el usuario combina varios medios de entrada en una misma experiencia.",
+        flow: "<strong>Flujo de interacción:</strong> Imagen + texto → Interfaz multimodal → Análisis del error → Respuesta de soporte.",
+        success: "Correcto. La interfaz multimodal combina imagen y texto para comprender mejor el problema del usuario.",
+        complementMsg: "La CUI puede complementar porque el usuario también formula una pregunta en lenguaje natural.",
+        bad: "Aquí se combinan varios medios de entrada: imagen y texto. Eso corresponde a una interfaz multimodal.",
+        prompt: "¿Por qué este escenario es multimodal?",
+        options: [
+          { text: "Porque combina más de un medio de interacción, en este caso imagen y texto.", ok: true },
+          { text: "Porque solo usa botones visuales.", ok: false },
+          { text: "Porque solo ejecuta comandos escritos en una terminal.", ok: false },
+          { text: "Porque no existe interacción con el sistema.", ok: false }
+        ]
+      }
+    ];
+
+    const typeLabels = {
+      GUI: "GUI",
+      API: "API",
+      VUI: "VUI",
+      CLI: "CLI",
+      CUI: "CUI",
+      TACTIL: "Táctil",
+      MULTIMODAL: "Multimodal"
+    };
+
+    let current = 0;
+    let selected = [];
+    let score = 0;
+    let classificationDone = false;
+    let justificationDone = false;
+    let studentFullName = "";
+    const pointsPerClassification = 8;
+    const pointsPerComplement = 2;
+    const pointsPerJustification = 6;
+    const totalPossible = scenarios.length * (pointsPerClassification + pointsPerComplement + pointsPerJustification);
+
+    const startPanel = document.getElementById("startPanel");
+    const topGrid = document.getElementById("topGrid");
+    const simulator = document.getElementById("simulator");
+    const startBtn = document.getElementById("startBtn");
+    const nameFeedback = document.getElementById("nameFeedback");
+    const studentName = document.getElementById("studentName");
+    const studentLastName = document.getElementById("studentLastName");
+    const missionTitle = document.getElementById("missionTitle");
+
+    const scoreEl = document.getElementById("score");
+    const progressFill = document.getElementById("progressFill");
+    const scenarioCounter = document.getElementById("scenarioCounter");
+    const scenarioTitle = document.getElementById("scenarioTitle");
+    const scenarioText = document.getElementById("scenarioText");
+    const visualIcon = document.getElementById("visualIcon");
+    const flowMini = document.getElementById("flowMini");
+    const hintBtn = document.getElementById("hintBtn");
+    const hintBox = document.getElementById("hintBox");
+    const dropZone = document.getElementById("dropZone");
+    const feedback = document.getElementById("feedback");
+    const flowExplain = document.getElementById("flowExplain");
+    const justification = document.getElementById("justification");
+    const justificationPrompt = document.getElementById("justificationPrompt");
+    const optionList = document.getElementById("optionList");
+    const nextActions = document.getElementById("nextActions");
+    const checkBtn = document.getElementById("checkBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const finalPanel = document.getElementById("finalPanel");
+    const restartBtn = document.getElementById("restartBtn");
+    const mobileSelect = document.getElementById("mobileSelect");
+    const addMobile = document.getElementById("addMobile");
+    const certificatePreview = document.getElementById("certificatePreview");
+    const certName = document.getElementById("certName");
+    const certScore = document.getElementById("certScore");
+    const downloadCertBtn = document.getElementById("downloadCertBtn");
+
+    function normalizeName(value) {
+      return value.trim().replace(/\s+/g, " ");
+    }
+
+    startBtn.addEventListener("click", () => {
+      const name = normalizeName(studentName.value);
+      const last = normalizeName(studentLastName.value);
+      if (!name || !last) {
+        nameFeedback.className = "feedback show bad";
+        nameFeedback.textContent = "Escribe nombre y apellido para iniciar el laboratorio.";
+        return;
+      }
+      studentFullName = `${name} ${last}`;
+      nameFeedback.className = "feedback";
+      startPanel.classList.add("hidden");
+      topGrid.classList.add("show");
+      simulator.classList.add("show");
+      missionTitle.textContent = `${name}, construye la arquitectura de interacción de una plataforma académica inteligente`;
+      renderScenario();
+      window.scrollTo({ top: topGrid.offsetTop - 20, behavior: "smooth" });
+    });
+
+    function updatePhases(phaseNumber) {
+      ["phase1", "phase2", "phase3", "phase4"].forEach((id, idx) => {
+        document.getElementById(id).classList.toggle("active", idx + 1 === phaseNumber);
+      });
+    }
+
+    function updateScore() {
+      const normalized = Math.round((score / totalPossible) * 100);
+      scoreEl.textContent = normalized;
+      progressFill.style.width = normalized + "%";
+    }
+
+    function renderScenario() {
+      const s = scenarios[current];
+      selected = [];
+      classificationDone = false;
+      justificationDone = false;
+      scenarioCounter.textContent = `Reto ${current + 1} de ${scenarios.length}`;
+      scenarioTitle.textContent = s.title;
+      scenarioText.textContent = s.text;
+      visualIcon.textContent = s.icon;
+      flowMini.innerHTML = `${s.mini}<small>Observa el flujo antes de elegir la interfaz.</small>`;
+      hintBox.textContent = s.hint;
+      hintBox.classList.remove("show");
+      dropZone.innerHTML = "Arrastra aquí la interfaz principal y, si aplica, una complementaria";
+      feedback.className = "feedback";
+      feedback.textContent = "";
+      flowExplain.className = "flow-explain";
+      flowExplain.innerHTML = "";
+      justification.classList.remove("show");
+      nextActions.classList.add("hidden");
+      checkBtn.disabled = false;
+      updatePhases(1);
+      mobileSelect.value = "";
+    }
+
+    function addSelection(type) {
+      if (!type) return;
+      if (selected.includes(type)) return;
+
+      if (selected.length >= 2) {
+        selected.shift();
+      }
+
+      selected.push(type);
+      renderSelectedChips();
+    }
+
+    function renderSelectedChips() {
+      dropZone.innerHTML = "";
+      if (!selected.length) {
+        dropZone.innerHTML = "Arrastra aquí la interfaz principal y, si aplica, una complementaria";
+        return;
+      }
+
+      selected.forEach((type, idx) => {
+        const chip = document.createElement("div");
+        chip.className = "selected-chip" + (idx === 1 ? " complement" : "");
+        chip.innerHTML = `${typeLabels[type]} <span>${idx === 0 ? "principal" : "complementaria"} · clic para quitar</span>`;
+        chip.addEventListener("click", () => {
+          selected = selected.filter(t => t !== type);
+          renderSelectedChips();
+        });
+        dropZone.appendChild(chip);
+      });
+    }
+
+    document.querySelectorAll(".interface-token").forEach(token => {
+      token.addEventListener("dragstart", e => {
+        e.dataTransfer.setData("text/plain", token.dataset.type);
+      });
+      token.addEventListener("click", () => addSelection(token.dataset.type));
+    });
+
+    dropZone.addEventListener("dragover", e => {
+      e.preventDefault();
+      dropZone.classList.add("over");
+    });
+
+    dropZone.addEventListener("dragleave", () => {
+      dropZone.classList.remove("over");
+    });
+
+    dropZone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropZone.classList.remove("over");
+      addSelection(e.dataTransfer.getData("text/plain"));
+    });
+
+    addMobile.addEventListener("click", () => addSelection(mobileSelect.value));
+
+    hintBtn.addEventListener("click", () => {
+      hintBox.classList.toggle("show");
+    });
+
+    clearBtn.addEventListener("click", () => {
+      selected = [];
+      renderSelectedChips();
+      feedback.className = "feedback";
+      flowExplain.className = "flow-explain";
+      justification.classList.remove("show");
+      nextActions.classList.add("hidden");
+    });
+
+    checkBtn.addEventListener("click", () => {
+      if (!selected.length) {
+        feedback.className = "feedback show bad";
+        feedback.textContent = "Selecciona al menos una interfaz antes de comprobar.";
+        return;
+      }
+
+      const s = scenarios[current];
+      const main = selected[0];
+      const complements = selected.slice(1);
+      const isMainCorrect = s.correct.includes(main);
+      const hasComplement = complements.some(c => s.complements.includes(c));
+
+      if (isMainCorrect) {
+        feedback.className = "feedback show ok";
+        feedback.textContent = s.success + (hasComplement && s.complementMsg ? " " + s.complementMsg : "");
+        if (!classificationDone) {
+          score += pointsPerClassification;
+          if (hasComplement) score += pointsPerComplement;
+        }
+      } else if (s.complements.includes(main)) {
+        feedback.className = "feedback show info";
+        feedback.textContent = "Tu selección puede complementar la solución, pero no es la interfaz principal del escenario. " + s.bad;
+        if (!classificationDone) score += Math.round(pointsPerClassification * 0.35);
+      } else {
+        feedback.className = "feedback show bad";
+        feedback.textContent = s.bad;
+      }
+
+      classificationDone = true;
+      updateScore();
+      flowExplain.className = "flow-explain show";
+      flowExplain.innerHTML = s.flow;
+      renderJustification();
+      justification.classList.add("show");
+      updatePhases(3);
+    });
+
+    function renderJustification() {
+      const s = scenarios[current];
+      justificationPrompt.textContent = s.prompt;
+      optionList.innerHTML = "";
+
+      s.options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.textContent = opt.text;
+        btn.addEventListener("click", () => {
+          if (justificationDone) return;
+          justificationDone = true;
+
+          document.querySelectorAll(".option").forEach(o => o.disabled = true);
+
+          if (opt.ok) {
+            btn.classList.add("correct");
+            feedback.className = "feedback show ok";
+            feedback.textContent = "Excelente justificación. Tu decisión conecta el tipo de interfaz con el usuario, el medio de interacción y el contexto del sistema.";
+            score += pointsPerJustification;
+          } else {
+            btn.classList.add("incorrect");
+            feedback.className = "feedback show bad";
+            feedback.textContent = "La justificación no es la más adecuada. Recuerda relacionar la interfaz con el medio de interacción y la necesidad del escenario.";
+            const correctBtn = Array.from(document.querySelectorAll(".option")).find((b, idx) => s.options[idx].ok);
+            if (correctBtn) correctBtn.classList.add("correct");
+          }
+
+          updateScore();
+          nextActions.classList.remove("hidden");
+        });
+        optionList.appendChild(btn);
+      });
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (current < scenarios.length - 1) {
+        current++;
+        renderScenario();
+        window.scrollTo({ top: document.getElementById("simulator").offsetTop - 20, behavior: "smooth" });
+      } else {
+        showFinal();
+      }
+    });
+
+    function showFinal() {
+      updatePhases(4);
+      simulator.classList.remove("show");
+      simulator.classList.add("hidden");
+      finalPanel.classList.add("show");
+      const normalized = Math.round((score / totalPossible) * 100);
+      const levelTitle = document.getElementById("levelTitle");
+      const levelText = document.getElementById("levelText");
+
+      if (normalized <= 40) {
+        levelTitle.textContent = "🧭 Explorador inicial";
+        levelText.textContent = "Necesitas reforzar la diferencia entre interfaz visible, conversacional, técnica e interna. Revisa especialmente GUI, API, CLI y CUI.";
+      } else if (normalized <= 70) {
+        levelTitle.textContent = "🛠️ Diseñador en formación";
+        levelText.textContent = "Reconoces varios tipos de interfaz, pero debes fortalecer la justificación técnica según usuario, contexto y medio de interacción.";
+      } else if (normalized <= 90) {
+        levelTitle.textContent = "🧩 Diseñador funcional";
+        levelText.textContent = "Comprendes cómo seleccionar interfaces según necesidades reales. Ya puedes integrar GUI, API, CUI, VUI, CLI, táctil y multimodal en una solución.";
+      } else {
+        levelTitle.textContent = "🏛️ Arquitecto de interacción";
+        levelText.textContent = "Excelente desempeño. Lograste integrar tipos de interfaces con criterio técnico y visión de solución digital moderna.";
+      }
+
+      certName.textContent = studentFullName || "Estudiante";
+      certScore.textContent = `Puntaje: ${normalized}/100 · ${levelTitle.textContent}`;
+      certificatePreview.classList.add("show");
+      window.scrollTo({ top: finalPanel.offsetTop - 20, behavior: "smooth" });
+    }
+
+    function downloadCertificate() {
+      const normalized = Math.round((score / totalPossible) * 100);
+      const level = document.getElementById("levelTitle").textContent;
+      const canvas = document.createElement("canvas");
+      canvas.width = 1400;
+      canvas.height = 900;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const grad = ctx.createLinearGradient(0, 0, 1400, 0);
+      grad.addColorStop(0, "#5B1977");
+      grad.addColorStop(0.42, "#5B1977");
+      grad.addColorStop(0.58, "#E6005C");
+      grad.addColorStop(0.74, "#D7FF00");
+      grad.addColorStop(1, "#8CC63F");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1400, 28);
+
+      ctx.strokeStyle = "#5B1977";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(60, 70, 1280, 760);
+
+      ctx.strokeStyle = "rgba(91,25,119,.25)";
+      ctx.setLineDash([14, 12]);
+      ctx.lineWidth = 3;
+      ctx.strokeRect(90, 100, 1220, 700);
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#5B1977";
+      ctx.font = "bold 42px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText("FUNDACIÓN UNIVERSITARIA KONRAD LORENZ", 700, 165);
+
+      ctx.fillStyle = "#E6005C";
+      ctx.font = "bold 34px Arial";
+      ctx.fillText("CERTIFICADO DE PARTICIPACIÓN", 700, 250);
+
+      ctx.fillStyle = "#5E5664";
+      ctx.font = "28px Arial";
+      ctx.fillText("Se otorga a", 700, 315);
+
+      ctx.fillStyle = "#351044";
+      ctx.font = "bold 62px Arial";
+      ctx.fillText(studentFullName || "Estudiante", 700, 395);
+
+      ctx.fillStyle = "#333333";
+      ctx.font = "30px Arial";
+      ctx.fillText("por completar el simulador interactivo", 700, 470);
+
+      ctx.fillStyle = "#5B1977";
+      ctx.font = "bold 38px Arial";
+      ctx.fillText("Interface Lab · Taxonomía de interfaces", 700, 525);
+
+      ctx.fillStyle = "#333333";
+      ctx.font = "27px Arial";
+      ctx.fillText("Tecnología en Desarrollo de Software · Diseño de interfaces", 700, 580);
+
+      ctx.fillStyle = "#351044";
+      ctx.font = "bold 30px Arial";
+      ctx.fillText(`Resultado: ${normalized}/100 · ${level.replace(/[^\wÁÉÍÓÚáéíóúÑñüÜ .]/g, "").trim()}`, 700, 650);
+
+      const today = new Date();
+      const date = today.toLocaleDateString("es-CO", { year: "numeric", month: "long", day: "numeric" });
+      ctx.fillStyle = "#5E5664";
+      ctx.font = "24px Arial";
+      ctx.fillText(`Fecha: ${date}`, 700, 710);
+
+      ctx.fillStyle = "#D7FF00";
+      ctx.beginPath();
+      ctx.arc(1160, 650, 70, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#5B1977";
+      ctx.font = "bold 28px Arial";
+      ctx.fillText("OVA", 1160, 642);
+      ctx.font = "bold 20px Arial";
+      ctx.fillText("Konrad", 1160, 675);
+
+      const link = document.createElement("a");
+      const safeName = (studentFullName || "estudiante").toLowerCase().replace(/[^a-z0-9áéíóúñ]+/gi, "_");
+      link.download = `certificado_interface_lab_${safeName}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    downloadCertBtn.addEventListener("click", downloadCertificate);
+
+    restartBtn.addEventListener("click", () => {
+      current = 0;
+      score = 0;
+      updateScore();
+      finalPanel.classList.remove("show");
+      certificatePreview.classList.remove("show");
+      startPanel.classList.remove("hidden");
+      topGrid.classList.remove("show");
+      simulator.classList.remove("show");
+      simulator.classList.remove("hidden");
+      studentName.value = "";
+      studentLastName.value = "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    updateScore();
+  </script>
+</body>
+</html>
